@@ -1,5 +1,6 @@
 import { CountdownPanel } from '@/components/countdown-panel';
 import { DifferencePanel } from '@/components/difference-panel';
+import { EstimatePanel } from '@/components/estimate-panel';
 import { Explanations } from '@/components/explanations';
 import { FeedAlert, FeedHeader } from '@/components/feed-header';
 import { PricePanel } from '@/components/price-panel';
@@ -27,6 +28,7 @@ export default function Dashboard() {
             <CountdownPanel openRaw={fields.openRaw} expRaw={fields.expRaw} expirationAt={fields.expirationAt} now={now} />
             <DifferencePanel price={market.price} strike={fields.strike.value} stale={stale} />
           </div>
+          <EstimatePanel points={market.points} price={market.price} strike={fields.strike.value} stale={stale} />
         </div>
         <QuotesPanel fields={fields} />
         <TradePlanPanel market={market} fields={fields} now={now} />
