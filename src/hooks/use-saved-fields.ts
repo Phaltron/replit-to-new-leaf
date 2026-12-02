@@ -22,6 +22,13 @@ export function useSavedFields(prefix = 'eth-tracker') {
   const [strikeRaw, setStrike, strikeError] = usePersistedState(k(storageKeys.strike));
   const [yesRaw, setYes, yesError] = usePersistedState(k(storageKeys.yes));
   const [noRaw, setNo, noError] = usePersistedState(k(storageKeys.no));
+  const [yesBidRaw, setYesBid, yesBidError] = usePersistedState(`${prefix}:yes-bid`);
+  const [noBidRaw, setNoBid, noBidError] = usePersistedState(`${prefix}:no-bid`);
+  const [closeRaw, setClose, closeError] = usePersistedState(`${prefix}:contract-close`);
+  const [contractsRaw, setContracts, contractsError] = usePersistedState(`${prefix}:contracts`);
+  const count = contractsRaw.trim() === '' ? 1 : /^\d+$/.test(contractsRaw) ? Number(contractsRaw) : NaN;
+  const contracts = Number.isSafeInteger(count) && count > 0 ? count : null;
+  const closeAt = closeRaw === '' ? null : new Date(closeRaw).getTime();
   const [openRaw, setOpen, openError] = usePersistedState(k(storageKeys.open));
   const [expRaw, setExpRaw, expError] = usePersistedState(k(storageKeys.exp));
   const [datedExpiration, setDatedExpiration, dateError] = usePersistedState(k(planStorage.expiration));
@@ -31,11 +38,13 @@ export function useSavedFields(prefix = 'eth-tracker') {
     setDatedExpiration(at === null ? '' : JSON.stringify({ raw, at }));
   };
   const expirationAt = readExpiration(expRaw, datedExpiration);
-  const storageError = strikeError ?? yesError ?? noError ?? openError ?? expError ?? dateError;
-  const clear = () => { setStrike(''); setYes(''); setNo(''); setOpen(''); setExp(''); };
+  const storageError = strikeError ?? yesError ?? noError ?? openError ?? expError ?? dateError ?? yesBidError ?? noBidError ?? closeError ?? contractsError;
+  const clear = () => { setStrike(''); setYes(''); setNo(''); setOpen(''); setExp(''); setYesBid(''); setNoBid(''); setClose(''); setContracts(''); };
   return {
     strikeRaw, setStrike, yesRaw, setYes, noRaw, setNo, openRaw, setOpen, expRaw, setExp, clear,
     expirationAt, storageError,
+    yesBidRaw, setYesBid, noBidRaw, setNoBid, closeRaw, setClose, closeAt, contractsRaw, setContracts, contracts,
+    yesBid: parseField(yesBidRaw, 'cents'), noBid: parseField(noBidRaw, 'cents'),
     strike: parseField(strikeRaw, 'strike'), yes: parseField(yesRaw, 'cents'), no: parseField(noRaw, 'cents'),
   };
 }

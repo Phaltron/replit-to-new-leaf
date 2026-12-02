@@ -7,7 +7,7 @@ import { FeedAlert } from '@/components/feed-header';
 import { PricePanel } from '@/components/price-panel';
 import { QuotesPanel } from '@/components/quotes-panel';
 import { Eyebrow, Panel } from '@/components/panel';
-import { assets, type AssetKey } from '@/config/app';
+import { assets, providerConfig, type AssetKey } from '@/config/app';
 import { theme } from '@/config/theme';
 import { countdown } from '@/domain/time';
 import { cn } from '@/lib/utils';
@@ -24,8 +24,9 @@ export default function Dashboard({ assetKey = 'ETH' }: { assetKey?: AssetKey })
   const market = useEthMarket(provider);
   const now = useNow();
   const fields = useSavedFields(a.storagePrefix);
-  const stale = market.status !== 'live' && market.price !== null;
-  const { mm, ss } = countdown('', now, null);
+  const stale = market.status !== 'live' || market.lastUpdate === null || now - market.lastUpdate > providerConfig.staleMs;
+  const closeAt = fields.closeAt !== null && Number.isFinite(fields.closeAt) ? fields.closeAt : null;
+  const { mm, ss, remaining } = countdown('', now, closeAt);
   const live = market.status === 'live';
   return (
     <div className="relative z-10 min-h-[100dvh] w-full">
@@ -53,7 +54,7 @@ export default function Dashboard({ assetKey = 'ETH' }: { assetKey?: AssetKey })
           <div className="grid gap-5 sm:grid-cols-2">
             <Panel testId="panel-countdown" delay={120}>
               <div className="flex items-center justify-between">
-                <Eyebrow>Next 15-min mark</Eyebrow>
+                <Eyebrow>{closeAt === null ? 'Next 15-min mark · default' : 'Contract close'}</Eyebrow>
                 <Clock aria-hidden className="size-4 text-muted-foreground" />
               </div>
               <div data-testid="text-countdown" className="tnum mt-3 font-mono text-4xl font-medium text-primary">
@@ -62,7 +63,9 @@ export default function Dashboard({ assetKey = 'ETH' }: { assetKey?: AssetKey })
             </Panel>
             <DifferencePanel price={market.price} strike={fields.strike.value} stale={stale} />
           </div>
-          <EstimatePanel points={market.points} price={market.price} strike={fields.strike.value} yes={fields.yes.value} no={fields.no.value} stale={stale} symbol={a.symbol} />
+          <EstimatePanel points={market.livePoints} price={market.price} strike={fields.strike.value} yes={fields.yes.value} no={fields.no.value}
+            yesBid={fields.yesBid.value} noBid={fields.noBid.value} contracts={fields.contracts}
+            secondsToClose={remaining / 1000} stale={stale} closeConfirmed={closeAt !== null} symbol={a.symbol} />
         </div>
         <QuotesPanel fields={fields} symbol={a.symbol} />
       </div>

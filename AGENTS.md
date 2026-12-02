@@ -34,3 +34,5 @@ use the editor.
 - Saved fields and the trade plan journal stay in browser localStorage (as in the source); there is no backend or database.
 - Market data comes straight from Coinbase's public WebSocket/REST in the browser (src/providers); no keys needed.
 - Dashboard is shared per coin (`/` ETH, `/btc` BTC) via `assets` in config/app.ts; each coin's saved fields use its own storagePrefix (ETH keeps the original keys).
+- Estimate volatility uses a separate one-second live sampler, not minute candles; require complete 5/15-minute coverage for actionable decisions to avoid fabricated high-frequency returns.
+- Financial calculations stay in the pure estimate domain module with boundary tests; use jStat for the Student-t CDF, max of normalized EWMA window variances, and literal dollar-ceiling order fees amortized by contract count.

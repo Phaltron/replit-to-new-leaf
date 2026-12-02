@@ -6,9 +6,9 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "ETH Pulse — Live Ethereum price tracker" },
-      { name: "description", content: "Live ETH price, contract countdown, strike difference and a trade plan journal." },
+      { name: "description", content: "Live ETH with time-aware probabilities, fee-adjusted entry EV and hold versus cash-out estimates. Not financial advice." },
       { property: "og:title", content: "ETH Pulse — Live Ethereum price tracker" },
-      { property: "og:description", content: "Live ETH price, contract countdown, strike difference and a trade plan journal." },
+      { property: "og:description", content: "Live ETH with time-aware probabilities, fee-adjusted entry EV and hold versus cash-out estimates. Not financial advice." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
