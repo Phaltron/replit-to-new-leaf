@@ -48,3 +48,22 @@ export function estimateNext(points: MarketPoint[], price: number | null, strike
   const confidence = direction !== 'flat' && Math.abs(drift) > spread * 0.5 ? 'medium' : 'low';
   return { direction, projected, low: projected - spread, high: projected + spread, aboveStrike, lean, confidence };
 }
+
+export interface CashoutAdvice {
+  action: 'CASH OUT' | 'HOLD';
+  side: 'YES' | 'NO';
+  /** Estimated fair value of the side, in percent (cents). Best cash-out target. */
+  target: number;
+  /** Current quoted price of the side in cents, when typed in. */
+  quote: number | null;
+}
+
+/** Compare the estimated chance for the leaning side with its current price. */
+export function cashoutAdvice(est: Estimate, yesCents: number | null, noCents: number | null): CashoutAdvice | null {
+  if (est.aboveStrike === null) return null;
+  const side = est.lean ?? (est.aboveStrike >= 0.5 ? 'YES' : 'NO');
+  const target = Math.round((side === 'YES' ? est.aboveStrike : 1 - est.aboveStrike) * 100);
+  const quote = side === 'YES' ? yesCents : noCents;
+  const action = est.lean === null || (quote !== null && quote >= target) ? 'CASH OUT' : 'HOLD';
+  return { action, side, target, quote };
+}

@@ -1,12 +1,13 @@
 import { AlertTriangle, TrendingDown, TrendingUp, Minus } from 'lucide-react';
-import { estimateHorizonMin, estimateNext } from '@/domain/estimate';
+import { cashoutAdvice, estimateHorizonMin, estimateNext } from '@/domain/estimate';
 import { usd } from '@/domain/format';
 import type { MarketPoint } from '@/domain/types';
 import { cn } from '@/lib/utils';
 import { Eyebrow, Panel } from './panel';
 
-export function EstimatePanel({ points, price, strike, stale }: { points: MarketPoint[]; price: number | null; strike: number | null; stale: boolean }) {
+export function EstimatePanel({ points, price, strike, yes, no, stale }: { points: MarketPoint[]; price: number | null; strike: number | null; yes: number | null; no: number | null; stale: boolean }) {
   const est = estimateNext(points, price, strike);
+  const advice = est ? cashoutAdvice(est, yes, no) : null;
   const Icon = est?.direction === 'up' ? TrendingUp : est?.direction === 'down' ? TrendingDown : Minus;
   const tone = est?.direction === 'up' ? 'text-accent' : est?.direction === 'down' ? 'text-destructive' : 'text-muted-foreground';
   const word = est?.direction === 'up' ? 'more UP' : est?.direction === 'down' ? 'more DOWN' : 'mostly FLAT';
@@ -28,7 +29,8 @@ export function EstimatePanel({ points, price, strike, stale }: { points: Market
             Confidence: <span className="font-medium">{est.confidence}</span>.
           </p>
           {est.aboveStrike !== null && (
-            <div className="mt-4 rounded-xl border border-card-border bg-muted/40 p-4">
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div className="rounded-xl border border-card-border bg-muted/40 p-4">
               <div className="text-sm text-muted-foreground">Estimated bet vs your strike {strike !== null && usd(strike)}</div>
               <div className={cn('mt-1 text-xl font-semibold', est.lean === 'YES' ? 'text-accent' : est.lean === 'NO' ? 'text-destructive' : 'text-muted-foreground')}>
                 {est.lean === null ? 'No clear lean — consider skipping' : `Leans ${est.lean}`}
@@ -36,6 +38,19 @@ export function EstimatePanel({ points, price, strike, stale }: { points: Market
               <div className="tnum mt-1 text-sm text-muted-foreground">
                 Estimated chance above strike: {Math.round(est.aboveStrike * 100)}%
               </div>
+            </div>
+            {advice && (
+              <div data-testid="box-cashout" className="rounded-xl border border-card-border bg-muted/40 p-4">
+                <div className="text-sm text-muted-foreground">Cash out or hold ({advice.side})</div>
+                <div className={cn('mt-1 text-xl font-semibold', advice.action === 'HOLD' ? 'text-accent' : 'text-primary')}>
+                  {advice.action}
+                </div>
+                <div className="tnum mt-1 text-sm text-muted-foreground">
+                  Best cash-out from chart: ~{advice.target}%
+                  {advice.quote !== null ? ` · now ${advice.quote}%` : ' · enter your ' + advice.side + ' price below to compare'}
+                </div>
+              </div>
+            )}
             </div>
           )}
           {strike === null && <p className="mt-3 text-sm text-muted-foreground">Enter a strike price below to get a YES / NO lean.</p>}

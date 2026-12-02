@@ -28,7 +28,7 @@ export default function Dashboard() {
             <CountdownPanel openRaw={fields.openRaw} expRaw={fields.expRaw} expirationAt={fields.expirationAt} now={now} />
             <DifferencePanel price={market.price} strike={fields.strike.value} stale={stale} />
           </div>
-          <EstimatePanel points={market.points} price={market.price} strike={fields.strike.value} stale={stale} />
+          <EstimatePanel points={market.points} price={market.price} strike={fields.strike.value} yes={fields.yes.value} no={fields.no.value} stale={stale} />
         </div>
         <QuotesPanel fields={fields} />
         <TradePlanPanel market={market} fields={fields} now={now} />
