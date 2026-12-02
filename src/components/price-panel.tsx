@@ -8,7 +8,7 @@ import { ChangeCell } from './change-cell';
 import { Eyebrow, Panel } from './panel';
 import { Sparkline } from './sparkline';
 
-export function PricePanel({ market, now }: { market: MarketState & { changes: Changes }; now: number }) {
+export function PricePanel({ market, now, symbol = 'ETH' }: { market: MarketState & { changes: Changes }; now: number; symbol?: string }) {
   const { price, lastUpdate, status, historyError, points, changes } = market;
   const isLive = status === 'live';
   const stale = !isLive && price !== null;
@@ -20,7 +20,7 @@ export function PricePanel({ market, now }: { market: MarketState & { changes: C
   return (
     <Panel testId="panel-price" delay={60} className={cn(stale && 'border-destructive/40')}>
       <div className="flex items-start justify-between gap-3">
-        <Eyebrow>{copy.priceTitle}</Eyebrow>
+        <Eyebrow>{copy.priceTitle.replace('ETH', symbol)}</Eyebrow>
         {stale && (
           <span data-testid="badge-stale" className="rounded-md bg-destructive/15 px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-widest text-destructive">
             {copy.staleBadge}

@@ -33,3 +33,4 @@ use the editor.
 - The dashboard renders inside `<ClientOnly>` on `/`: hooks read localStorage in useState initializers, which would mismatch SSR.
 - Saved fields and the trade plan journal stay in browser localStorage (as in the source); there is no backend or database.
 - Market data comes straight from Coinbase's public WebSocket/REST in the browser (src/providers); no keys needed.
+- Dashboard is shared per coin (`/` ETH, `/btc` BTC) via `assets` in config/app.ts; each coin's saved fields use its own storagePrefix (ETH keeps the original keys).

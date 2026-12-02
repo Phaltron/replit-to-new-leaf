@@ -1,4 +1,3 @@
-import { asset } from '../config/app';
 import { feedCopy } from '../config/copy';
 import type { MarketPoint } from '../domain/types';
 
@@ -27,14 +26,14 @@ export function decodeCandles(rows: unknown, now: () => number): MarketPoint[] {
 
 type LiveMessage = { type: 'error' } | { type: 'trade'; point: MarketPoint } | null;
 
-export function decodeMessage(raw: unknown): LiveMessage {
+export function decodeMessage(raw: unknown, productId = 'ETH-USD'): LiveMessage {
   if (typeof raw !== 'string') throw new Error(feedCopy.unreadable);
   const data: unknown = JSON.parse(raw);
   // null caused an unreadable-message failure before the refactor.
   if (data === null) throw new Error(feedCopy.unreadable);
   if (!isRecord(data)) return null;
   if (data['type'] === 'error') return { type: 'error' };
-  if (data['type'] !== 'ticker' || data['product_id'] !== asset.productId) return null;
+  if (data['type'] !== 'ticker' || data['product_id'] !== productId) return null;
   const price = Number(data['price']);
   // Date.parse previously coerced JSON scalars. Keep that conversion explicit.
   const time = Date.parse(String(data['time']));

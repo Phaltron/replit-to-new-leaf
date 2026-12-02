@@ -1,8 +1,10 @@
-export const APP_NAME = 'ETH Live Tracker';
+export const APP_NAME = 'Up / Down Tracker';
 export const assets = {
-  ETH: { symbol: 'ETH', productId: 'ETH-USD', currency: 'USD' },
+  ETH: { symbol: 'ETH', productId: 'ETH-USD', currency: 'USD', storagePrefix: 'eth-tracker' },
+  BTC: { symbol: 'BTC', productId: 'BTC-USD', currency: 'USD', storagePrefix: 'btc-tracker' },
 } as const;
 export const asset = assets.ETH;
+export type AssetKey = keyof typeof assets;
 export const platforms = { kalshi: { name: 'Kalshi' } } as const;
 export const platform = platforms.kalshi;
 export const providerConfig = {

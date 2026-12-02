@@ -16,13 +16,15 @@ function usePersistedState(key: string) {
   return [value, setValue, error] as const;
 }
 
-export function useSavedFields() {
-  const [strikeRaw, setStrike, strikeError] = usePersistedState(storageKeys.strike);
-  const [yesRaw, setYes, yesError] = usePersistedState(storageKeys.yes);
-  const [noRaw, setNo, noError] = usePersistedState(storageKeys.no);
-  const [openRaw, setOpen, openError] = usePersistedState(storageKeys.open);
-  const [expRaw, setExpRaw, expError] = usePersistedState(storageKeys.exp);
-  const [datedExpiration, setDatedExpiration, dateError] = usePersistedState(planStorage.expiration);
+// prefix 'eth-tracker' keeps the existing ETH keys; other assets get their own.
+export function useSavedFields(prefix = 'eth-tracker') {
+  const k = (key: string) => key.replace(/^eth-tracker/, prefix);
+  const [strikeRaw, setStrike, strikeError] = usePersistedState(k(storageKeys.strike));
+  const [yesRaw, setYes, yesError] = usePersistedState(k(storageKeys.yes));
+  const [noRaw, setNo, noError] = usePersistedState(k(storageKeys.no));
+  const [openRaw, setOpen, openError] = usePersistedState(k(storageKeys.open));
+  const [expRaw, setExpRaw, expError] = usePersistedState(k(storageKeys.exp));
+  const [datedExpiration, setDatedExpiration, dateError] = usePersistedState(k(planStorage.expiration));
   const setExp = (raw: string) => {
     const at = dateExpiration(raw, Date.now());
     setExpRaw(raw);

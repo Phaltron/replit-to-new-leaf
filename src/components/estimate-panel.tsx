@@ -5,7 +5,7 @@ import type { MarketPoint } from '@/domain/types';
 import { cn } from '@/lib/utils';
 import { Eyebrow, Panel } from './panel';
 
-export function EstimatePanel({ points, price, strike, yes, no, stale }: { points: MarketPoint[]; price: number | null; strike: number | null; yes: number | null; no: number | null; stale: boolean }) {
+export function EstimatePanel({ points, price, strike, yes, no, stale, symbol = 'ETH' }: { symbol?: string; points: MarketPoint[]; price: number | null; strike: number | null; yes: number | null; no: number | null; stale: boolean }) {
   const est = estimateNext(points, price, strike);
   const advice = est ? cashoutAdvice(est, yes, no) : null;
   const Icon = est?.direction === 'up' ? TrendingUp : est?.direction === 'down' ? TrendingDown : Minus;
@@ -23,7 +23,7 @@ export function EstimatePanel({ points, price, strike, yes, no, stale }: { point
             <span>Leaning {word}</span>
           </div>
           <p className="mt-2 text-base">
-            Separate from the last {estimateHorizonMin} minutes, the chart suggests ETH could be around{' '}
+            Separate from the last {estimateHorizonMin} minutes, the chart suggests {symbol} could be around{' '}
             <span className="tnum font-mono font-medium">{usd(est.projected)}</span> in {estimateHorizonMin} minutes
             (rough range <span className="tnum font-mono">{usd(est.low)}</span> – <span className="tnum font-mono">{usd(est.high)}</span>).
             Confidence: <span className="font-medium">{est.confidence}</span>.

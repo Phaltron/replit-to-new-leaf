@@ -1,9 +1,9 @@
-import { asset, providerConfig as config } from '../config/app';
+import { providerConfig as config } from '../config/app';
 import { feedCopy } from '../config/copy';
 import { decodeCandles, decodeMessage } from './coinbase-codec';
 import type { MarketObserver, MarketProvider } from './market-provider';
 
-function start(observer: MarketObserver) {
+function start(productId: string, observer: MarketObserver) {
   let disposed = false;
   let socket: WebSocket | null = null;
   let retry: ReturnType<typeof setTimeout> | undefined;
@@ -38,7 +38,7 @@ function start(observer: MarketObserver) {
       const query = new URLSearchParams({
         granularity: config.granularity, start: start.toISOString(), end: end.toISOString(),
       });
-      const response = await fetch(`${config.candlesUrl}?${query}`, {
+      const response = await fetch(`https://api.exchange.coinbase.com/products/${productId}/candles?${query}`, {
         cache: 'no-store',
         signal: AbortSignal.any([abort.signal, AbortSignal.timeout(config.historyTimeoutMs)]),
       });
@@ -82,14 +82,14 @@ function start(observer: MarketObserver) {
       ws.onopen = () => {
         if (disposed || socket !== ws) return;
         ws.send(JSON.stringify({
-          type: 'subscribe', product_ids: [asset.productId], channels: config.channels,
+          type: 'subscribe', product_ids: [productId], channels: config.channels,
         }));
         void loadHistory();
       };
       ws.onmessage = (event: MessageEvent<unknown>) => {
         if (disposed || socket !== ws) return;
         try {
-          const message = decodeMessage(event.data);
+          const message = decodeMessage(event.data, productId);
           if (message?.type === 'error') {
             fail(feedCopy.rejected);
             return;
@@ -147,4 +147,7 @@ function start(observer: MarketObserver) {
   };
 }
 
-export const coinbaseProvider: MarketProvider = { start };
+export function createCoinbaseProvider(productId: string): MarketProvider {
+  return { start: observer => start(productId, observer) };
+}
+export const coinbaseProvider = createCoinbaseProvider('ETH-USD');
