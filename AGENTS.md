@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## ETH Pulse (migrated from Replit)
+- The dashboard renders inside `<ClientOnly>` on `/`: hooks read localStorage in useState initializers, which would mismatch SSR.
+- Saved fields and the trade plan journal stay in browser localStorage (as in the source); there is no backend or database.
+- Market data comes straight from Coinbase's public WebSocket/REST in the browser (src/providers); no keys needed.

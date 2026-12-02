@@ -1,0 +1,10 @@
+[
+ {"capability":"code","source":"artifacts/eth-live-tracker (React+Vite+wouter)","outcome":"ported to TanStack Start, single / route","status":"migrated","next_action":"none"},
+ {"capability":"schema","source":"lib/db (Drizzle, empty schema)","outcome":"no tables defined; nothing to migrate","status":"not_applicable","next_action":"none"},
+ {"capability":"records","source":"Replit Postgres (unused)","outcome":"app stores data in browser localStorage only","status":"not_applicable","next_action":"none"},
+ {"capability":"auth","source":"none","outcome":"no sign-in in source","status":"not_applicable","next_action":"none"},
+ {"capability":"api-server","source":"artifacts/api-server (/api/healthz only)","outcome":"unused by frontend; dropped","status":"not_applicable","next_action":"none"},
+ {"capability":"external provider: Coinbase public WebSocket + candles REST","source":"src/providers/coinbase.ts","outcome":"preserved, called from browser, no keys","status":"migrated","next_action":"none"},
+ {"capability":"secrets","source":"DATABASE_URL, REPL_* (platform)","outcome":"none needed","status":"not_applicable","next_action":"none"},
+ {"capability":"verification","source":"-","outcome":"build, tests, browser check","status":"verified","next_action":"none"}
+]
